@@ -25,3 +25,9 @@ yarn-error.log*
 .esphome
 .idea
 __pycache__
+.venv/
+
+# Generated firmware config — contains WiFi + OTA secrets, never commit.
+/device.yaml
+# Cell voltage logs from local rebalancing runs (host-side only).
+/logs/

@@ -1,0 +1,15 @@
+# Local ESPHome toolchain for building B2500 firmware.
+#
+# Matches the version pinned in .github/workflows/build-esphome.yml
+# (the production cloud build). Bump together with that file.
+esphome==2026.3.0
+
+# Component tests (`pytest -q` against tests/component_tests/).
+pytest>=8.0
+
+# Used by ESPHome's secrets/YAML tooling and helpful for editing locally.
+ruamel.yaml>=0.18
+
+# CLI flashing convenience — `esphome run` shells out to esptool internally,
+# but pin it here so a known-good version is always available for manual use.
+esptool>=4.9
