@@ -31,3 +31,10 @@ __pycache__
 /device.yaml
 # Cell voltage logs from local rebalancing runs (host-side only).
 /logs/
+# Warranty / diagnostic zip bundles — assembled locally, not part of the repo.
+/docs/*.zip
+# Warranty claim drafts contain personal info (name, serial, purchase channel) —
+# keep local only.
+/docs/warranty_claim_*.md
+# Claude Code per-session runtime locks — never commit.
+/.claude/scheduled_tasks.lock

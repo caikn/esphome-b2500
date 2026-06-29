@@ -40,6 +40,16 @@ analysis in the conversation — call the script.
 
 - **Connection refused / DNS fail**: the host is wrong. Ask the user
   for the device IP or the ESPHome name (typically `b2500.local`).
+- **`ERROR: ESPHome reports BLE Connected = OFF`** (exit code 3): the
+  ESPHome node is reachable but its BLE link to the B2500 has dropped,
+  so every reading is the last cached value from the prior poll —
+  silently reporting them would lie about the live pack state. The most
+  common cause is the **Marstek app** holding the BLE master role
+  (B2500 only allows one). Tell the user to **force-close the Marstek
+  app** (swipe it out of the app switcher, not just background it) and
+  re-run after ~30–60 s. Confirm reconnect with
+  `curl -s http://<host>/binary_sensor/B2500/B2500%20-%201%20-%20B2500%3A%20BLE%20Connected`
+  → `state: "ON"`.
 - **`ERROR: No cell-voltage data received`**: the `cell_voltage`
   text_sensor in `device.yaml` is `disabled_by_default: true` (the
   ESPHome default for that field). Tell the user to set it to `false`

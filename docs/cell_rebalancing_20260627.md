@@ -75,6 +75,23 @@ The B2500 BLE protocol exposes **no rebalance/equalize command** — see `compon
 
 This is the entirety of what the host side can influence — the BMS does the rest autonomously.
 
+## Outcome — 2026-06-28 08:40
+
+After ~19 hours at top-of-charge, the pack converged to **Δ = 30 mV** (down from the starting 122 mV) and stayed flat there for ~10 hours from 22:58 onward — the BMS bleeders had reached their natural endpoint for this dwell condition. Cell 1 remained the genuine straggler (−23 mV from pack average); cell 11 closed most of its initial gap.
+
+Verdict: **🟢 healthy LiFePO₄ pack** with cell 1 mildly weaker than its peers but not failing. A repeat measurement in ~2 weeks under similar conditions will confirm whether 30 mV is the new steady-state or whether cell 1 is progressively degrading.
+
+### Returning to normal operation
+
+At 08:40 local, **re-enabled "Surplus Feed-in"** via the ESPHome REST API so the B2500 can resume normal grid feeding:
+
+```bash
+curl -X POST --data "" \
+  "http://b2500.local/switch/B2500/B2500%20-%201%20-%20B2500%3A%20Surplus%20Feed-in%20Enabled/turn_on"
+```
+
+Timers remain disabled in the Marstek app — the user will re-enable them separately if desired.
+
 ## Hourly progress
 
 Each row is the cell-log sample nearest the top of the hour. Generate / refresh with:
@@ -88,7 +105,39 @@ Each row is the cell-log sample nearest the top of the hour. Generate / refresh 
 | Hour | Δ (mV) | min (mV) | max (mV) | cell 1 | cell 11 | temp ° |
 |---|---:|---:|---:|---:|---:|---:|
 | 2026-06-27 13:59 | 114 | 3330 | 3444 | 3330 | 3338 | 39/40 |
-| 2026-06-27 14:04 | 114 | 3329 | 3443 | 3329 | 3338 | 39/40 |
+| 2026-06-27 15:08 | 96 | 3325 | 3421 | 3325 | 3336 | 42/43 |
+| 2026-06-27 15:58 | 84 | 3324 | 3408 | 3324 | 3335 | 44/45 |
+| 2026-06-27 17:07 | 71 | 3322 | 3393 | 3322 | 3334 | 46/47 |
+| 2026-06-27 17:57 | 61 | 3322 | 3383 | 3322 | 3333 | 48/48 |
+| 2026-06-27 18:57 | 53 | 3321 | 3374 | 3321 | 3332 | 49/49 |
+| 2026-06-27 19:57 | 45 | 3320 | 3365 | 3320 | 3332 | 49/49 |
+| 2026-06-27 20:57 | 39 | 3319 | 3358 | 3319 | 3332 | 48/48 |
+| 2026-06-27 21:58 | 34 | 3318 | 3352 | 3318 | 3332 | 45/46 |
+| 2026-06-27 22:58 | 30 | 3317 | 3347 | 3317 | 3331 | 44/45 |
+| 2026-06-28 02:11 | 30 | 3316 | 3346 | 3316 | 3331 | 43/44 |
+| 2026-06-28 02:57 | 30 | 3316 | 3346 | 3316 | 3331 | 43/44 |
+| 2026-06-28 04:02 | 30 | 3316 | 3346 | 3316 | 3331 | 43/44 |
+| 2026-06-28 05:16 | 30 | 3316 | 3346 | 3316 | 3331 | 43/44 |
+| 2026-06-28 06:01 | 30 | 3316 | 3346 | 3316 | 3331 | 43/44 |
+| 2026-06-28 07:00 | 30 | 3316 | 3346 | 3316 | 3331 | 43/44 |
+| 2026-06-28 08:01 | 30 | 3316 | 3346 | 3316 | 3331 | 43/44 |
+| 2026-06-28 09:02 | 30 | 3316 | 3346 | 3316 | 3331 | 43/44 |
+| 2026-06-28 10:01 | 561 | 2749 | 3310 | 2749 | 3260 | 33/33 |
+| 2026-06-28 11:01 | 83 | 3254 | 3337 | 3254 | 3313 | 34/34 |
+| 2026-06-28 12:10 | 36 | 3306 | 3342 | 3306 | 3336 | 34/34 |
+| 2026-06-28 13:00 | 18 | 3332 | 3350 | 3332 | 3350 | 35/36 |
+| 2026-06-28 14:01 | 36 | 3362 | 3398 | 3398 | 3365 | 37/38 |
+| 2026-06-28 15:09 | 191 | 3329 | 3520 | 3329 | 3342 | 39/41 |
+| 2026-06-28 15:58 | 160 | 3324 | 3484 | 3324 | 3338 | 41/42 |
+| 2026-06-28 16:59 | 134 | 3322 | 3456 | 3322 | 3336 | 42/43 |
+| 2026-06-28 17:54 | 114 | 3322 | 3436 | 3322 | 3335 | 43/43 |
+| 2026-06-28 18:57 | 97 | 3320 | 3417 | 3320 | 3334 | 43/43 |
+| 2026-06-28 19:57 | 82 | 3320 | 3402 | 3320 | 3333 | 44/44 |
+| 2026-06-28 20:58 | 72 | 3318 | 3390 | 3318 | 3333 | 42/43 |
+| 2026-06-28 22:03 | 63 | 3316 | 3379 | 3316 | 3332 | 40/41 |
+| 2026-06-28 23:11 | 55 | 3313 | 3368 | 3313 | 3331 | 39/39 |
+| 2026-06-29 00:00 | 53 | 3308 | 3361 | 3308 | 3331 | 38/38 |
+| 2026-06-29 00:38 | 70 | 3253 | 3323 | 3253 | 3320 | 37/38 |
 <!-- PROGRESS:END -->
 
 ### How to read the table

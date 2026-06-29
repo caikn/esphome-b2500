@@ -51,6 +51,7 @@ TEMP_CRIT_C = 60
 
 # SSE event names we care about (the b2500 component publishes these).
 SENSOR_NAMES = {
+    "ble_connected": "B2500 - 1 - B2500: BLE Connected",
     "cell": "B2500 - 1 - B2500: Cell Voltage",
     "soc": "B2500 - 1 - B2500: Battery Level",
     "capacity": "B2500 - 1 - B2500: Battery Capacity",
@@ -60,6 +61,20 @@ SENSOR_NAMES = {
     "in2": "B2500 - 1 - B2500: In 2 - Power",
     "out_total": "B2500 - 1 - B2500: Total Power Out",
 }
+
+# Message shown when the ESPHome node has lost its BLE link to the B2500.
+# In this state all other sensor readings are last-known cached values from
+# the last successful poll — silently returning them would lie about what the
+# pack is doing right now. The most common cause is the Marstek app holding
+# the BLE master role (B2500 only allows one BLE master at a time).
+STALE_MSG = (
+    "ERROR: ESPHome reports BLE Connected = OFF. All other readings are "
+    "stale (cached from the last successful BLE poll).\n"
+    "Most likely cause: the Marstek app is currently connected over BLE — "
+    "the B2500 only allows one BLE master at a time. Force-close the "
+    "Marstek app on your phone (swipe it out of the app switcher) and the "
+    "ESPHome bridge will reclaim the link within ~30–60 s. Then re-run."
+)
 
 
 # ---------- SSE harvest ----------------------------------------------------
@@ -217,6 +232,9 @@ def build_suggestions(delta_mv: float, soc: Optional[float],
 # ---------- rendering -----------------------------------------------------
 
 def render_report(state: dict) -> str:
+    if state.get(SENSOR_NAMES["ble_connected"]) is False:
+        return STALE_MSG
+
     cell_raw = state.get(SENSOR_NAMES["cell"])
     if not cell_raw:
         return (
@@ -326,6 +344,9 @@ def _fmt(x: Optional[float], unit: str, prec: int) -> str:
 # ---------- machine-readable output ---------------------------------------
 
 def build_json_report(state: dict) -> dict:
+    if state.get(SENSOR_NAMES["ble_connected"]) is False:
+        return {"error": "ble_disconnected", "message": STALE_MSG}
+
     cell_raw = state.get(SENSOR_NAMES["cell"])
     if not cell_raw:
         return {"error": "no cell voltage data"}
@@ -374,6 +395,10 @@ def main() -> int:
         print(json.dumps(build_json_report(state), indent=2))
     else:
         print(render_report(state))
+    # Non-zero exit on BLE disconnect so callers (cron loggers, CI) notice the
+    # sample is stale rather than treating it as fresh data.
+    if state.get(SENSOR_NAMES["ble_connected"]) is False:
+        return 3
     return 0
 
 

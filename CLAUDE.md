@@ -33,6 +33,15 @@ esphome compile device.yaml
 ```
 `secrets.yaml` is expected next to `device.yaml` with `hame_certificate_authority`, `hame_client_certificate`, `hame_client_certificate_key`, `hame_broker` (CI populates from repo secrets).
 
+For the **local** path that bypasses encryption (and avoids sending WiFi credentials to the cloud build), use the `b2500-firmware` project skill — it wraps render / compile / flash / OTA / logs / restart end-to-end.
+
+## Project skills
+
+Two project-scoped skills live under `.claude/skills/` and are loaded automatically by Claude Code when working in this repo:
+
+- **`b2500-firmware`** — render `device.yaml` from a JSON config, compile, USB/OTA flash (incl. the ESP32-S3 BOOT+RESET dance), tail logs, restart the ESP or the B2500. Use whenever you need to rebuild or operate the image locally.
+- **`b2500-cell-health`** — query the live `/events` stream, report per-cell mV / SOC / temps / pack delta, classify peaks vs stragglers, and surface remediation suggestions. Use for any "is the pack balanced?" / "should I rebalance?" question.
+
 ## ESPHome component architecture
 
 The `b2500` component is a **hub + platforms** design. One central hub (`B2500ComponentBase` in `b2500_base.{h,cpp}`, subclassed into `B2500ComponentV1` and `B2500ComponentV2`) owns the BLE client, polling, and state. Platform sub-components (`sensor/`, `switch/`, `binary_sensor/`, `select/`, `number/`, `button/`, `text_sensor/`, `datetime/`) each declare `b2500_id:` to attach to the hub and surface entities to Home Assistant.
@@ -104,5 +113,5 @@ ENC="B2500/B2500%20-%201%20-%20B2500%3A%20Surplus%20Feed-in%20Enabled"
 curl -X POST --data "" "http://b2500.local/switch/${ENC}/turn_off"   # → HTTP 200
 ```
 
-The B2500 protocol exposes **no rebalance/equalize command** (see `b2500_const.h` for the full command set, all reverse-engineered by `@noone2k`). Balancing is BMS-internal and only runs at top-of-charge — the practical workaround is to switch off `Surplus Feed-in` (and optionally set `DoD` high) so the pack lingers at 100%, then poll `text_sensor.cell_voltage` over hours to track the delta closing.
+The B2500 protocol exposes **no rebalance/equalize command** (see `b2500_const.h` for the full command set, all reverse-engineered by `@noone2k`). Balancing is BMS-internal and only runs at top-of-charge — the workaround is to keep the pack sitting at 100% with no discharge and let the bleeders run. The `b2500-cell-health` skill automates the live measurement + verdict + remediation playbook; load it instead of hand-rolling the analysis.
 
